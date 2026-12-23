@@ -8,6 +8,12 @@ The goal is an agent that reads code, edits files and runs commands in your proj
 
 The project is delivered in gated phases, each with evidence that can be re-checked. **Milestone M2 is complete: on Windows x64 the installed app runs a read-only agent that explores your project, reads its files and answers questions about it. It cannot edit files or run commands yet.**
 
+## Why OperationAgent?
+
+OperationAgent separates the agent's reasoning from the authority to act. On Windows x64, the installed application's agent worker runs in an AppContainer and requests tools through a separate control plane. Project reads use a short-lived helper subject to a separate read gate. Trust boundaries, platform-specific capability gates and acceptance evidence are available for contributors to inspect.
+
+The current evidence supports an isolated **read-only** workflow, not a general-purpose secure execution sandbox. The Windows worker gate and read-only agent runtime passed on disposable CI runners; the end-to-end model test used a local stand-in. Write and shell capabilities remain disabled pending their own gates. See the [security and evidence overview](docs/SECURITY-ISOLATION.en.md).
+
 ![Workbench](docs/screenshots/workbench.png)
 
 ## Status
@@ -79,14 +85,14 @@ flowchart LR
 - **Persistence**: better-sqlite3 (SQLite 3.53) with 9 versioned SQL migrations; task state and events are committed in the same transaction.
 - **Contracts**: `packages/contracts` defines the API, IPC, events and error codes with zod; unit tests cover rejection of unknown fields and illegal state transitions.
 - **Worker isolation (Windows)**: a native WorkerLauncher inside the control plane starts the worker in an AppContainer with a Job Object and talks to it over a single protected, inherited pipe (OWIP/1 framing + JSON-RPC 2.0).
-- **Credentials**: the API key is encrypted and decrypted through the main process's `safeStorage` crypto bridge and used only by the control plane when calling Anthropic; neither the worker nor the interface ever sees it in plain text.
+- **Credentials**: the control plane manages encrypted API keys using the main process's `safeStorage` crypto bridge. Initial entry passes plaintext through the renderer, preload, main process and control plane; the main process also briefly sees plaintext during encryption and decryption. The worker does not receive provider keys.
 - **Engineering**: a pnpm workspace (3 apps + 4 shared packages); the toolchain and every dependency are pinned exactly and hash-checked; electron-builder produces an NSIS installer; GitHub Actions runs the engineering checks on three platforms, plus real-process acceptance, the installer build and an installed-app smoke test on Windows.
 
 ```
 apps/
   desktop/       Electron main process, preload, React interface
   server/        Express control plane, SQL migrations, model gateway, credentials
-  agent-worker/  agent worker (only a restricted test fixture so far)
+  agent-worker/  agent loop and restricted worker runtime
 packages/
   contracts/             shared zod contracts
   platform-supervision/  process supervision
@@ -163,3 +169,9 @@ These documents are written in Chinese.
 - [docs/P1-EXIT-REPORT.md](docs/P1-EXIT-REPORT.md): P1 exit report
 - [docs/adr/](docs/adr/): architecture decisions and approval records
 - Evidence: `docs/evidence/` (runner evidence for P1, M1 and M2, screenshots); phase status files: `build/*-status.json`
+
+## Contributing and license
+
+Read [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and the [acceptance criteria](docs/ACCEPTANCE.md) before proposing changes to security boundaries. Reproducible tests, documentation improvements and platform-specific evidence are welcome; do not describe an unverified capability as supported.
+
+OperationAgent is licensed under the [Apache License 2.0](LICENSE). The historical `experiments/windows-worker-isolation` package retains its original `UNLICENSED` metadata because the file is bound to the P0 evidence record; its licensing status requires separate resolution. Third-party components may have their own license terms.

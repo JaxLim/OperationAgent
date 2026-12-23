@@ -2,6 +2,8 @@
 
 # OperationAgent
 
+本项目采用 [Apache License 2.0](LICENSE) 开源；历史实验 `experiments/windows-worker-isolation` 的元数据与 P0 证据绑定，仍保留原来的 `UNLICENSED`，其许可状态需另行解决。第三方组件可能适用各自的许可证。英文安全隔离与验收说明见 [Security isolation](docs/SECURITY-ISOLATION.en.md)。
+
 OperationAgent 是一个**安全优先**的桌面 AI 编程 Agent，基于 Electron 和 TypeScript 开发，目前只支持 Windows x64。
 
 目标是让 Agent 在你的项目里读代码、改文件、跑命令，但始终把它当作不可信的程序：Agent 跑在由操作系统隔离的 Worker 进程里，每次调用工具都要经过控制面的校验、授权和审计；哪道安全门禁没过，对应的能力就一直关着（fail closed），绝不会退而求其次、在没有隔离的情况下运行。
