@@ -174,4 +174,4 @@ These documents are written in Chinese.
 
 Read [AGENTS.md](AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and the [acceptance criteria](docs/ACCEPTANCE.md) before proposing changes to security boundaries. Reproducible tests, documentation improvements and platform-specific evidence are welcome; do not describe an unverified capability as supported.
 
-OperationAgent is licensed under the [Apache License 2.0](LICENSE). Third-party components may have their own license terms.
+OperationAgent is licensed under the [Apache License 2.0](LICENSE). The historical `experiments/windows-worker-isolation` package retains its original `UNLICENSED` metadata because the file is bound to the P0 evidence record; its licensing status requires separate resolution. Third-party components may have their own license terms.
